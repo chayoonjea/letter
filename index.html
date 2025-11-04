@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>시헌이의 타임캡슐 💌</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: none;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            min-height: 600px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 우체통 탭 스타일 */
+        .mailbox-section {
+            text-align: center;
+        }
+
+        .mailbox-icon {
+            font-size: 120px;
+            margin: 20px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .stat-item h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-item p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .letters-container {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .letter-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .letter-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .letter-card.from-dad {
+            border-left: 5px solid #4A90E2;
+        }
+
+        .letter-card.from-mom {
+            border-left: 5px solid #FF6B9D;
+        }
+
+        .letter-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .letter-icon {
+            font-size: 2em;
+        }
+
+        .letter-from {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .letter-title {
+            font-size: 1.1em;
+            margin: 10px 0;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .countdown {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .countdown-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .countdown-time {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            font-family: 'Courier New', monospace;
+        }
+
+        .letter-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .letter-status.locked {
+            background: #ffe5e5;
+            color: #e74c3c;
+        }
+
+        .letter-status.unlocked {
+            background: #e5ffe5;
+            color: #27ae60;
+        }
+
+        /* 관리자 탭 스타일 */
+        .admin-section {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .password-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .password-screen h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .password-input {
+            padding: 15px;
+            font-size: 1.1em;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            width: 300px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .admin-content {
+            display: none;
+        }
+
+        .admin-content.unlocked {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 200px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            margin-left: 10px;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+
+        .saved-letters {
+            margin-top: 40px;
+        }
+
+        .saved-letters h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .saved-letter-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .saved-letter-info {
+            flex: 1;
+        }
+
+        .saved-letter-info h4 {
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .saved-letter-info p {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .saved-letter-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* 모달 스타일 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 2em;
+            cursor: pointer;
+            color: #999;
+            background: none;
+            border: none;
+            padding: 5px 10px;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .letter-content-view {
+            margin-top: 20px;
+        }
+
+        .letter-content-view h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .letter-content-view .letter-meta {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .letter-content-view .letter-body {
+            line-height: 1.8;
+            white-space: pre-wrap;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            color: #666;
+        }
+
+        /* 미디어 업로드 스타일 */
+        .media-upload-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .media-preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .media-preview-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .media-preview-item img,
+        .media-preview-item video {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .media-preview-remove {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .media-preview-remove:hover {
+            background: #e74c3c;
+            transform: scale(1.1);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .file-input-label {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .file-input-label:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .media-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .media-gallery-item {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .media-gallery-item img,
+        .media-gallery-item video {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .media-gallery-item img:hover,
+        .media-gallery-item video:hover {
+            transform: scale(1.05);
+        }
+
+        .media-lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .media-lightbox.active {
+            display: flex;
+        }
+
+        .media-lightbox-content {
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        .media-lightbox-content img,
+        .media-lightbox-content video {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        .media-lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 3em;
+            color: white;
+            cursor: pointer;
+            background: none;
+            border: none;
+            z-index: 2001;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .letters-container {
+                grid-template-columns: 1fr;
+            }
+
+            .tab {
+                font-size: 0.9em;
+                padding: 15px;
+            }
+
+            .modal-content {
+                padding: 20px;
+                margin: 20px;
+            }
+
+            .media-preview-container {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+
+            .media-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .media-lightbox-close {
+                font-size: 2em;
+                top: 10px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💌 시헌이의 타임캡슐 💌</h1>
+            <p>사랑하는 우리 아들 시헌이에게</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('mailbox')">📬 우체통</button>
+            <button class="tab" onclick="switchTab('admin')">⚙️ 관리자</button>
+        </div>
+
+        <!-- 우체통 탭 -->
+        <div id="mailbox-tab" class="tab-content active">
+            <div class="mailbox-section">
+                <div class="mailbox-icon">📬</div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <h3 id="dad-count">0</h3>
+                        <p>👨 아빠의 편지</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3 id="mom-count">0</h3>
+                        <p>👩 엄마의 편지</p>
+                    </div>
+                </div>
+
+                <div id="letters-container" class="letters-container">
+                    <!-- 편지들이 여기에 동적으로 추가됩니다 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 관리자 탭 -->
+        <div id="admin-tab" class="tab-content">
+            <div class="admin-section">
+                <div class="password-screen" id="password-screen">
+                    <h2>🔒 관리자 인증</h2>
+                    <p>비밀번호를 입력하세요</p>
+                    <div style="margin: 20px 0;">
+                        <input type="password" class="password-input" id="admin-password" placeholder="비밀번호">
+                    </div>
+                    <button class="btn btn-primary" onclick="checkAdminPassword()">확인</button>
+                    <p style="margin-top: 20px; color: #999; font-size: 0.9em;">
+                        기본 비밀번호: 1234<br>
+                        <span style="color: #27ae60; font-weight: bold;">✨ IndexedDB 사용 - 대용량 저장 가능!</span><br>
+                        📸 이미지 자동 압축으로 공간 절약
+                    </p>
+                </div>
+
+                <div class="admin-content" id="admin-content">
+                    <div style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 10px; padding: 20px; margin-bottom: 30px;">
+                        <h3 style="color: #856404; margin-bottom: 15px;">🔐 비밀번호 변경</h3>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end;">
+                            <div style="flex: 1; min-width: 200px;">
+                                <label style="display: block; margin-bottom: 5px; font-size: 0.9em; color: #856404;">현재 비밀번호</label>
+                                <input type="password" id="current-password" style="width: 100%; padding: 10px; border: 2px solid #ffc107; border-radius: 5px;" placeholder="현재 비밀번호">
+                            </div>
+                            <div style="flex: 1; min-width: 200px;">
+                                <label style="display: block; margin-bottom: 5px; font-size: 0.9em; color: #856404;">새 비밀번호</label>
+                                <input type="password" id="new-password" style="width: 100%; padding: 10px; border: 2px solid #ffc107; border-radius: 5px;" placeholder="새 비밀번호">
+                            </div>
+                            <button class="btn btn-primary" onclick="changePasswordUI()" style="margin-bottom: 0;">🔄 변경</button>
+                        </div>
+                    </div>
+
+                    <h2 style="color: #667eea; margin-bottom: 30px;">✏️ 새 편지 작성</h2>
+                    
+                    <form id="letter-form">
+                        <div class="form-group">
+                            <label>보내는 사람</label>
+                            <select id="letter-sender" required>
+                                <option value="">선택하세요</option>
+                                <option value="dad">👨 아빠</option>
+                                <option value="mom">👩 엄마</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>편지 제목</label>
+                            <input type="text" id="letter-title" placeholder="예: 시헌이의 5살 생일을 축하하며" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>편지 내용</label>
+                            <textarea id="letter-content" placeholder="사랑하는 시헌이에게..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>📸 사진/동영상 추가</label>
+                            <div class="media-upload-section">
+                                <div class="file-input-wrapper">
+                                    <input type="file" id="media-files" accept="image/*,video/*" multiple onchange="handleMediaFiles(event)">
+                                    <label for="media-files" class="file-input-label">
+                                        📁 파일 선택 (사진/동영상)
+                                    </label>
+                                </div>
+                                <p style="margin-top: 10px; color: #666; font-size: 0.9em;">
+                                    💡 여러 파일을 한번에 선택할 수 있어요<br>
+                                    📸 이미지는 자동으로 압축됩니다 (최대 1920px 너비)<br>
+                                    🎥 동영상은 최대 10MB까지 가능합니다
+                                </p>
+                                <div id="media-preview" class="media-preview-container">
+                                    <!-- 미리보기가 여기에 표시됩니다 -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>열람 가능 날짜</label>
+                            <input type="datetime-local" id="letter-unlock-date" required>
+                        </div>
+
+                        <div>
+                            <button type="submit" class="btn btn-primary">💾 편지 저장</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm()">🔄 초기화</button>
+                        </div>
+                    </form>
+
+                    <div class="saved-letters">
+                        <h3>📝 저장된 편지 목록</h3>
+                        <div id="saved-letters-list">
+                            <!-- 저장된 편지 목록이 여기에 표시됩니다 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 편지 읽기 모달 -->
+    <div id="letter-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeLetterModal()">×</button>
+            <div id="letter-modal-content">
+                <!-- 편지 내용이 여기에 표시됩니다 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 미디어 라이트박스 -->
+    <div id="media-lightbox" class="media-lightbox" onclick="closeLightbox()">
+        <button class="media-lightbox-close" onclick="closeLightbox()">×</button>
+        <div class="media-lightbox-content" id="lightbox-content" onclick="event.stopPropagation()">
+            <!-- 확대된 미디어가 여기에 표시됩니다 -->
+        </div>
+    </div>
+
+    <script>
+        // 데이터 저장소
+        let letters = [];
+        let adminPassword = localStorage.getItem('timecapsule_password') || '1234';
+        let isAdminUnlocked = false;
+        let countdownIntervals = [];
+        let currentMediaFiles = []; // 현재 작성 중인 편지의 미디어 파일들
+        let db; // IndexedDB 인스턴스
+
+        // IndexedDB 초기화
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('TimeCapsuleDB', 2);
+                
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => {
+                    db = request.result;
+                    resolve(db);
+                };
+                
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    
+                    // letters store 생성
+                    if (!db.objectStoreNames.contains('letters')) {
+                        db.createObjectStore('letters', { keyPath: 'id' });
+                    }
+                };
+            });
+        }
+
+        // IndexedDB에서 모든 편지 가져오기
+        async function loadLetters() {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['letters'], 'readonly');
+                const store = transaction.objectStore('letters');
+                const request = store.getAll();
+                
+                request.onsuccess = () => {
+                    letters = request.result || [];
+                    
+                    // localStorage에서 마이그레이션 (기존 데이터 호환)
+                    const oldData = localStorage.getItem('timecapsule_letters');
+                    if (oldData && letters.length === 0) {
+                        try {
+                            const oldLetters = JSON.parse(oldData);
+                            if (oldLetters && oldLetters.length > 0) {
+                                console.log('기존 데이터를 IndexedDB로 마이그레이션 중...');
+                                oldLetters.forEach(letter => saveLetterToDB(letter));
+                                localStorage.removeItem('timecapsule_letters');
+                            }
+                        } catch (e) {
+                            console.error('마이그레이션 실패:', e);
+                        }
+                    }
+                    
+                    resolve(letters);
+                };
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // 편지 저장 (IndexedDB)
+        async function saveLetterToDB(letter) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['letters'], 'readwrite');
+                const store = transaction.objectStore('letters');
+                const request = store.put(letter);
+                
+                request.onsuccess = () => resolve(letter);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // 편지 삭제 (IndexedDB)
+        async function deleteLetterFromDB(letterId) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['letters'], 'readwrite');
+                const store = transaction.objectStore('letters');
+                const request = store.delete(letterId);
+                
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // 이미지 압축 함수
+        async function compressImage(file, maxWidth = 1920, quality = 0.8) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        
+                        // 비율 유지하며 리사이즈
+                        if (width > maxWidth) {
+                            height = (height * maxWidth) / width;
+                            width = maxWidth;
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        // 압축된 이미지 반환
+                        canvas.toBlob((blob) => {
+                            const compressedReader = new FileReader();
+                            compressedReader.onload = (event) => {
+                                resolve({
+                                    data: event.target.result,
+                                    originalSize: file.size,
+                                    compressedSize: blob.size
+                                });
+                            };
+                            compressedReader.readAsDataURL(blob);
+                        }, 'image/jpeg', quality);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                await initDB();
+                await loadLetters();
+                renderLetters();
+                updateStats();
+                startCountdowns();
+            } catch (error) {
+                console.error('초기화 실패:', error);
+                alert('⚠️ 데이터베이스 초기화에 실패했습니다.');
+            }
+            
+            // 엔터키로 비밀번호 입력
+            document.getElementById('admin-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    checkAdminPassword();
+                }
+            });
+
+            // 폼 제출
+            document.getElementById('letter-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await saveLetter();
+            });
+        });
+
+        // 탭 전환
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+
+            if (tabName === 'mailbox') {
+                startCountdowns();
+            }
+        }
+
+        // 관리자 비밀번호 확인
+        function checkAdminPassword() {
+            const input = document.getElementById('admin-password').value;
+            if (input === adminPassword) {
+                isAdminUnlocked = true;
+                document.getElementById('password-screen').style.display = 'none';
+                document.getElementById('admin-content').classList.add('unlocked');
+                renderSavedLetters();
+            } else {
+                alert('❌ 비밀번호가 틀렸습니다!');
+                document.getElementById('admin-password').value = '';
+            }
+        }
+
+        // UI에서 비밀번호 변경
+        function changePasswordUI() {
+            const currentPwd = document.getElementById('current-password').value;
+            const newPwd = document.getElementById('new-password').value;
+
+            if (!currentPwd || !newPwd) {
+                alert('⚠️ 현재 비밀번호와 새 비밀번호를 모두 입력해주세요!');
+                return;
+            }
+
+            if (currentPwd !== adminPassword) {
+                alert('❌ 현재 비밀번호가 틀렸습니다!');
+                document.getElementById('current-password').value = '';
+                return;
+            }
+
+            if (newPwd.length < 4) {
+                alert('⚠️ 새 비밀번호는 4자리 이상이어야 합니다!');
+                return;
+            }
+
+            adminPassword = newPwd;
+            localStorage.setItem('timecapsule_password', newPwd);
+            
+            document.getElementById('current-password').value = '';
+            document.getElementById('new-password').value = '';
+            
+            alert('✅ 비밀번호가 성공적으로 변경되었습니다!');
+        }
+
+        // 미디어 파일 처리
+        async function handleMediaFiles(event) {
+            const files = Array.from(event.target.files);
+            
+            if (files.length === 0) return;
+            
+            // 처리 중 표시
+            const previewContainer = document.getElementById('media-preview');
+            const processingMsg = document.createElement('div');
+            processingMsg.id = 'processing-msg';
+            processingMsg.style.cssText = 'grid-column: 1 / -1; text-align: center; padding: 20px; color: #667eea; font-weight: bold;';
+            processingMsg.textContent = `처리 중... (0/${files.length})`;
+            previewContainer.appendChild(processingMsg);
+            
+            let processedCount = 0;
+            let totalReduction = 0;
+            let imageCount = 0;
+            
+            for (const file of files) {
+                // 파일 크기 체크 (50MB 제한 - 압축 전)
+                if (file.size > 50 * 1024 * 1024) {
+                    alert(`⚠️ ${file.name}은(는) 너무 큽니다! (최대 50MB)`);
+                    processedCount++;
+                    processingMsg.textContent = `처리 중... (${processedCount}/${files.length})`;
+                    continue;
+                }
+
+                try {
+                    const isImage = file.type.startsWith('image/');
+                    const isVideo = file.type.startsWith('video/');
+                    
+                    if (isImage) {
+                        // 이미지는 자동 압축
+                        const compressed = await compressImage(file);
+                        const reduction = ((1 - compressed.compressedSize / compressed.originalSize) * 100).toFixed(0);
+                        
+                        console.log(`📸 ${file.name}: ${(compressed.originalSize / 1024 / 1024).toFixed(2)}MB → ${(compressed.compressedSize / 1024 / 1024).toFixed(2)}MB (${reduction}% 감소)`);
+                        
+                        totalReduction += parseFloat(reduction);
+                        imageCount++;
+                        
+                        const mediaData = {
+                            name: file.name,
+                            type: file.type,
+                            data: compressed.data
+                        };
+                        currentMediaFiles.push(mediaData);
+                    } else if (isVideo) {
+                        // 동영상은 압축하지 않고 그대로 저장 (10MB 제한)
+                        if (file.size > 10 * 1024 * 1024) {
+                            alert(`⚠️ 동영상 ${file.name}은(는) 10MB 이하로 줄여주세요!\n(현재: ${(file.size / 1024 / 1024).toFixed(2)}MB)`);
+                            processedCount++;
+                            processingMsg.textContent = `처리 중... (${processedCount}/${files.length})`;
+                            continue;
+                        }
+                        
+                        const reader = new FileReader();
+                        await new Promise((resolve) => {
+                            reader.onload = function(e) {
+                                const mediaData = {
+                                    name: file.name,
+                                    type: file.type,
+                                    data: e.target.result
+                                };
+                                currentMediaFiles.push(mediaData);
+                                resolve();
+                            };
+                            reader.readAsDataURL(file);
+                        });
+                    }
+                    
+                    processedCount++;
+                    processingMsg.textContent = `처리 중... (${processedCount}/${files.length})`;
+                    
+                } catch (error) {
+                    console.error(`파일 처리 실패 (${file.name}):`, error);
+                    alert(`⚠️ ${file.name} 처리 중 오류가 발생했습니다.`);
+                    processedCount++;
+                    processingMsg.textContent = `처리 중... (${processedCount}/${files.length})`;
+                }
+            }
+
+            // 처리 완료 메시지
+            if (processingMsg.parentNode) {
+                processingMsg.remove();
+            }
+            
+            renderMediaPreview();
+            
+            // 압축 결과 요약
+            if (imageCount > 0) {
+                const avgReduction = (totalReduction / imageCount).toFixed(0);
+                console.log(`✅ 총 ${imageCount}개 이미지 압축 완료 (평균 ${avgReduction}% 감소)`);
+            }
+
+            // 파일 입력 초기화
+            event.target.value = '';
+        }
+
+        // 미디어 미리보기 렌더링
+        function renderMediaPreview() {
+            const container = document.getElementById('media-preview');
+            
+            if (currentMediaFiles.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = currentMediaFiles.map((media, index) => {
+                const isVideo = media.type.startsWith('video/');
+                const mediaTag = isVideo 
+                    ? `<video src="${media.data}" controls></video>`
+                    : `<img src="${media.data}" alt="${media.name}">`;
+                
+                return `
+                    <div class="media-preview-item">
+                        ${mediaTag}
+                        <button class="media-preview-remove" onclick="removeMediaFile(${index})" type="button">×</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 미디어 파일 제거
+        function removeMediaFile(index) {
+            currentMediaFiles.splice(index, 1);
+            renderMediaPreview();
+        }
+
+        // 라이트박스로 미디어 보기
+        function viewMediaInLightbox(mediaIndex) {
+            if (!window.currentLetterMedia || !window.currentLetterMedia[mediaIndex]) {
+                return;
+            }
+            
+            const mediaData = window.currentLetterMedia[mediaIndex];
+            const lightbox = document.getElementById('media-lightbox');
+            const content = document.getElementById('lightbox-content');
+            
+            const isVideo = mediaData.type.startsWith('video/');
+            if (isVideo) {
+                content.innerHTML = `<video src="${mediaData.data}" controls autoplay style="max-width: 100%; max-height: 90vh;"></video>`;
+            } else {
+                content.innerHTML = `<img src="${mediaData.data}" alt="${mediaData.name}" style="max-width: 100%; max-height: 90vh;">`;
+            }
+            
+            lightbox.classList.add('active');
+        }
+
+        // 라이트박스 닫기
+        function closeLightbox() {
+            const lightbox = document.getElementById('media-lightbox');
+            lightbox.classList.remove('active');
+            const content = document.getElementById('lightbox-content');
+            content.innerHTML = '';
+        }
+
+        // 편지 저장
+        async function saveLetter() {
+            const sender = document.getElementById('letter-sender').value;
+            const title = document.getElementById('letter-title').value;
+            const content = document.getElementById('letter-content').value;
+            const unlockDate = document.getElementById('letter-unlock-date').value;
+
+            const letter = {
+                id: Date.now(),
+                sender: sender,
+                title: title,
+                content: content,
+                media: [...currentMediaFiles], // 미디어 파일 복사
+                unlockDate: new Date(unlockDate).getTime(),
+                createdDate: Date.now()
+            };
+
+            try {
+                await saveLetterToDB(letter);
+                letters.push(letter);
+                
+                alert('✅ 편지가 저장되었습니다!');
+                resetForm();
+                renderLetters();
+                updateStats();
+                renderSavedLetters();
+            } catch (e) {
+                console.error('저장 실패:', e);
+                alert('⚠️ 편지 저장에 실패했습니다!\n오류: ' + e.message);
+            }
+        }
+
+        // 폼 초기화
+        function resetForm() {
+            document.getElementById('letter-form').reset();
+            currentMediaFiles = [];
+            renderMediaPreview();
+        }
+
+        // 편지 목록 렌더링
+        function renderLetters() {
+            const container = document.getElementById('letters-container');
+            
+            if (letters.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>아직 도착한 편지가 없어요</h3>
+                        <p style="margin-top: 10px; color: #999;">관리자 페이지에서 편지를 작성해주세요!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 날짜순 정렬 (가장 빨리 열리는 것부터)
+            const sortedLetters = [...letters].sort((a, b) => a.unlockDate - b.unlockDate);
+
+            container.innerHTML = sortedLetters.map(letter => {
+                const isUnlocked = Date.now() >= letter.unlockDate;
+                const senderClass = letter.sender === 'dad' ? 'from-dad' : 'from-mom';
+                const senderIcon = letter.sender === 'dad' ? '👨' : '👩';
+                const senderName = letter.sender === 'dad' ? '아빠' : '엄마';
+                const mediaCount = letter.media ? letter.media.length : 0;
+                const mediaIndicator = mediaCount > 0 ? `<div style="margin-top: 10px; color: #667eea; font-size: 0.9em;">📎 사진/영상 ${mediaCount}개</div>` : '';
+
+                return `
+                    <div class="letter-card ${senderClass}" onclick="openLetter(${letter.id})">
+                        <div class="letter-header">
+                            <span class="letter-icon">${senderIcon}</span>
+                            <span class="letter-from">${senderName}</span>
+                        </div>
+                        <div class="letter-title">${letter.title}</div>
+                        ${mediaIndicator}
+                        <div class="countdown">
+                            <div class="countdown-label">
+                                ${isUnlocked ? '🔓 지금 열어볼 수 있어요!' : '⏰ 열람까지 남은 시간'}
+                            </div>
+                            <div class="countdown-time" id="countdown-${letter.id}">
+                                ${isUnlocked ? '준비됨!' : '계산 중...'}
+                            </div>
+                        </div>
+                        <span class="letter-status ${isUnlocked ? 'unlocked' : 'locked'}">
+                            ${isUnlocked ? '✅ 열람 가능' : '🔒 잠금'}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 카운트다운 시작
+        function startCountdowns() {
+            // 기존 인터벌 정리
+            countdownIntervals.forEach(interval => clearInterval(interval));
+            countdownIntervals = [];
+
+            letters.forEach(letter => {
+                if (Date.now() < letter.unlockDate) {
+                    const interval = setInterval(() => {
+                        updateCountdown(letter.id, letter.unlockDate);
+                    }, 1000);
+                    countdownIntervals.push(interval);
+                    updateCountdown(letter.id, letter.unlockDate);
+                }
+            });
+        }
+
+        // 카운트다운 업데이트
+        function updateCountdown(letterId, unlockDate) {
+            const element = document.getElementById(`countdown-${letterId}`);
+            if (!element) return;
+
+            const now = Date.now();
+            const diff = unlockDate - now;
+
+            if (diff <= 0) {
+                element.textContent = '준비됨!';
+                renderLetters(); // 상태 변경 반영
+                return;
+            }
+
+            const years = Math.floor(diff / (1000 * 60 * 60 * 24 * 365));
+            const days = Math.floor((diff % (1000 * 60 * 60 * 24 * 365)) / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            let countdownText = '';
+            if (years > 0) countdownText += `${years}년 `;
+            if (days > 0 || years > 0) countdownText += `${days}일 `;
+            countdownText += `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+            element.textContent = countdownText;
+        }
+
+        // 통계 업데이트
+        function updateStats() {
+            const dadCount = letters.filter(l => l.sender === 'dad').length;
+            const momCount = letters.filter(l => l.sender === 'mom').length;
+
+            document.getElementById('dad-count').textContent = dadCount;
+            document.getElementById('mom-count').textContent = momCount;
+        }
+
+        // 편지 열기
+        function openLetter(letterId) {
+            const letter = letters.find(l => l.id === letterId);
+            if (!letter) return;
+
+            const isUnlocked = Date.now() >= letter.unlockDate;
+
+            if (!isUnlocked) {
+                const unlockDateStr = new Date(letter.unlockDate).toLocaleString('ko-KR');
+                alert(`🔒 이 편지는 아직 열 수 없어요!\n\n열람 가능 날짜: ${unlockDateStr}`);
+                return;
+            }
+
+            const senderIcon = letter.sender === 'dad' ? '👨' : '👩';
+            const senderName = letter.sender === 'dad' ? '아빠' : '엄마';
+            const createdDate = new Date(letter.createdDate).toLocaleDateString('ko-KR');
+            const unlockDateStr = new Date(letter.unlockDate).toLocaleDateString('ko-KR');
+
+            // 미디어 갤러리 생성
+            let mediaGalleryHTML = '';
+            if (letter.media && letter.media.length > 0) {
+                // 현재 편지의 미디어를 전역 변수에 저장
+                window.currentLetterMedia = letter.media;
+                
+                const mediaItems = letter.media.map((media, index) => {
+                    const isVideo = media.type.startsWith('video/');
+                    const mediaTag = isVideo 
+                        ? `<video src="${media.data}" controls></video>`
+                        : `<img src="${media.data}" alt="${media.name}">`;
+                    
+                    return `
+                        <div class="media-gallery-item" onclick="viewMediaInLightbox(${index})">
+                            ${mediaTag}
+                        </div>
+                    `;
+                }).join('');
+
+                mediaGalleryHTML = `
+                    <div style="margin-top: 20px;">
+                        <h3 style="color: #667eea; margin-bottom: 15px;">📸 사진 & 동영상</h3>
+                        <div class="media-gallery">
+                            ${mediaItems}
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('letter-modal-content').innerHTML = `
+                <div class="letter-content-view">
+                    <h2>${senderIcon} ${senderName}의 편지</h2>
+                    <div class="letter-meta">
+                        <p><strong>제목:</strong> ${letter.title}</p>
+                        <p><strong>작성일:</strong> ${createdDate}</p>
+                        <p><strong>열람 가능일:</strong> ${unlockDateStr}</p>
+                    </div>
+                    <div class="letter-body">${letter.content}</div>
+                    ${mediaGalleryHTML}
+                </div>
+            `;
+
+            document.getElementById('letter-modal').classList.add('active');
+        }
+
+        // 모달 닫기
+        function closeLetterModal() {
+            document.getElementById('letter-modal').classList.remove('active');
+        }
+
+        // 저장된 편지 목록 렌더링 (관리자)
+        function renderSavedLetters() {
+            const container = document.getElementById('saved-letters-list');
+            
+            if (letters.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center;">저장된 편지가 없습니다.</p>';
+                return;
+            }
+
+            const sortedLetters = [...letters].sort((a, b) => b.createdDate - a.createdDate);
+
+            container.innerHTML = sortedLetters.map(letter => {
+                const senderIcon = letter.sender === 'dad' ? '👨' : '👩';
+                const senderName = letter.sender === 'dad' ? '아빠' : '엄마';
+                const unlockDateStr = new Date(letter.unlockDate).toLocaleString('ko-KR');
+                const mediaCount = letter.media ? letter.media.length : 0;
+                const mediaInfo = mediaCount > 0 ? ` | 📎 미디어 ${mediaCount}개` : '';
+
+                return `
+                    <div class="saved-letter-item">
+                        <div class="saved-letter-info">
+                            <h4>${senderIcon} ${senderName} - ${letter.title}</h4>
+                            <p>열람 가능: ${unlockDateStr}${mediaInfo}</p>
+                        </div>
+                        <div class="saved-letter-actions">
+                            <button class="btn btn-danger" onclick="deleteLetter(${letter.id})">🗑️ 삭제</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 편지 삭제
+        async function deleteLetter(letterId) {
+            if (!confirm('정말로 이 편지를 삭제하시겠습니까?')) {
+                return;
+            }
+
+            try {
+                await deleteLetterFromDB(letterId);
+                letters = letters.filter(l => l.id !== letterId);
+
+                alert('✅ 편지가 삭제되었습니다.');
+                renderLetters();
+                updateStats();
+                renderSavedLetters();
+                startCountdowns();
+            } catch (e) {
+                console.error('삭제 실패:', e);
+                alert('⚠️ 편지 삭제에 실패했습니다!');
+            }
+        }
+
+        // 모달 외부 클릭시 닫기
+        document.getElementById('letter-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeLetterModal();
+            }
+        });
+
+        // 콘솔 명령어
+        console.log('%c💌 시헌이의 타임캡슐', 'font-size: 20px; font-weight: bold; color: #667eea;');
+        console.log('%c✨ IndexedDB 사용 중 - 대용량 저장 가능!', 'color: #27ae60;');
+        console.log('%c📸 이미지 자동 압축 기능 활성화', 'color: #27ae60;');
+        console.log('%c관리자 비밀번호 변경: changePassword("새비밀번호")', 'color: #666;');
+        console.log('%c모든 편지 삭제: clearAllLetters()', 'color: #666;');
+
+        window.changePassword = function(newPassword) {
+            adminPassword = newPassword;
+            localStorage.setItem('timecapsule_password', newPassword);
+            alert('✅ 비밀번호가 변경되었습니다!');
+        };
+
+        window.clearAllLetters = async function() {
+            if (confirm('정말로 모든 편지를 삭제하시겠습니까?')) {
+                try {
+                    const transaction = db.transaction(['letters'], 'readwrite');
+                    const store = transaction.objectStore('letters');
+                    await store.clear();
+                    
+                    letters = [];
+                    alert('✅ 모든 편지가 삭제되었습니다.');
+                    renderLetters();
+                    updateStats();
+                    renderSavedLetters();
+                } catch (e) {
+                    console.error('전체 삭제 실패:', e);
+                    alert('⚠️ 편지 삭제에 실패했습니다!');
+                }
+            }
+        };
+
+        // 저장소 상태 확인 함수
+        window.checkStorageStatus = async function() {
+            try {
+                const estimate = await navigator.storage.estimate();
+                const usedMB = (estimate.usage / 1024 / 1024).toFixed(2);
+                const quotaMB = (estimate.quota / 1024 / 1024).toFixed(2);
+                const percentUsed = ((estimate.usage / estimate.quota) * 100).toFixed(2);
+                
+                console.log('📊 저장소 상태:');
+                console.log(`사용 중: ${usedMB} MB`);
+                console.log(`전체 용량: ${quotaMB} MB`);
+                console.log(`사용률: ${percentUsed}%`);
+                console.log(`편지 개수: ${letters.length}개`);
+                
+                const totalMedia = letters.reduce((sum, letter) => {
+                    return sum + (letter.media ? letter.media.length : 0);
+                }, 0);
+                console.log(`총 미디어 파일: ${totalMedia}개`);
+                
+                alert(`📊 저장소 정보\n\n사용 중: ${usedMB} MB / ${quotaMB} MB (${percentUsed}%)\n편지: ${letters.length}개\n미디어: ${totalMedia}개`);
+            } catch (e) {
+                console.error('저장소 정보 확인 실패:', e);
+                alert('⚠️ 저장소 정보를 확인할 수 없습니다.');
+            }
+        };
+
+        console.log('%c💾 저장소 상태 확인: checkStorageStatus()', 'color: #666;');
+    </script>
+</body>
+</html>
+
